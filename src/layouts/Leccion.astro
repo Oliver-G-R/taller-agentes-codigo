@@ -1,0 +1,92 @@
+---
+import Base from './Base.astro';
+import MermaidInit from '../components/MermaidInit.astro';
+
+type Tipo = 'fundamentos' | 'herramientas' | 'practica';
+
+interface Props {
+  title: string;
+  tags?: string[];
+  tipo?: Tipo;
+  backHref?: string;
+  backLabel?: string;
+}
+
+const { title, tags = [], tipo = 'fundamentos', backHref = '/', backLabel = '← Inicio' } = Astro.props;
+
+const tagStyle: Record<Tipo, string> = {
+  fundamentos:  'bg-[#1a3a5c] text-[#60a5fa]',   // azul
+  herramientas: 'bg-[#2e1e08] text-[#fbbf24]',   // ámbar
+  practica:     'bg-[#1a1035] text-[#a78bfa]',   // violeta
+};
+
+const borderColor: Record<Tipo, string> = {
+  fundamentos:  '#1e4a7a',
+  herramientas: '#5a3a10',
+  practica:     '#3a1f6a',
+};
+---
+
+<Base title={`${title} — Taller Agentes IA`}>
+  <div class="min-h-screen bg-[#070707]">
+
+    <!-- NAV -->
+    <nav class="sticky top-0 z-50 border-b border-[#1e1e1e] bg-[#070707]/90 backdrop-blur-sm">
+      <div class="mx-auto max-w-3xl px-6 py-4 flex items-center justify-between">
+        <a href={backHref} class="font-mono text-xs text-[#3a3a3a] hover:text-[#8a8a8a] transition-colors">
+          {backLabel}
+        </a>
+        <span class="font-mono text-[10px] text-[#252525] uppercase tracking-widest">
+          Taller Agentes IA
+        </span>
+      </div>
+    </nav>
+
+    <main class="mx-auto max-w-3xl px-6 py-20" transition:animate="fade">
+
+      <!-- Header -->
+      <header class="mb-16">
+        {tags.length > 0 && (
+          <div class="mb-5 flex flex-wrap gap-2">
+            {tags.map(tag => (
+              <span class={`font-mono text-[10px] px-2 py-1 uppercase tracking-wider ${tagStyle[tipo]}`}>
+                {tag}
+              </span>
+            ))}
+          </div>
+        )}
+        <h1 class="font-display text-3xl md:text-4xl font-bold text-[#e2e2e2] leading-tight tracking-tight">
+          {title}
+        </h1>
+        <div class="mt-6 h-px" style={`background: ${borderColor[tipo]}`}></div>
+      </header>
+
+      <!-- Content -->
+      <article
+        class="prose prose-course prose-invert max-w-none
+               prose-headings:font-display prose-headings:font-semibold prose-headings:tracking-tight prose-headings:text-[#e2e2e2]
+               prose-p:font-mono prose-p:text-[#7a7a7a] prose-p:text-sm prose-p:leading-relaxed
+               prose-a:text-[#60a5fa] prose-a:no-underline hover:prose-a:underline
+               prose-strong:text-[#c8c8c8]
+               prose-code:font-mono prose-code:text-xs prose-code:text-[#c8c8c8] prose-code:bg-[#111] prose-code:px-1.5 prose-code:py-0.5 prose-code:rounded-none prose-code:border prose-code:border-[#1e1e1e]
+               prose-pre:bg-[#0d0d0d] prose-pre:border prose-pre:border-[#1e1e1e] prose-pre:rounded-none
+               prose-blockquote:border-l-[#3a3a3a] prose-blockquote:text-[#5a5a5a] prose-blockquote:not-italic
+               prose-hr:border-[#1a1a1a]
+               prose-th:font-mono prose-th:text-xs prose-th:text-[#5a5a5a] prose-th:uppercase prose-th:tracking-wider
+               prose-td:font-mono prose-td:text-xs prose-td:text-[#6a6a6a]
+               prose-li:marker:text-[#3a3a3a]"
+      >
+        <slot />
+      </article>
+    </main>
+
+    <MermaidInit />
+
+    <footer class="border-t border-[#1e1e1e] px-6 py-10 max-w-3xl mx-auto">
+      <a href={backHref} class="font-mono text-xs text-[#3a3a3a] hover:text-[#8a8a8a] transition-colors">
+        {backLabel}
+      </a>
+    </footer>
+
+  </div>
+</Base>

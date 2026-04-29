@@ -1,0 +1,30 @@
+---
+import { getCollection, render } from 'astro:content';
+import Leccion from '../../layouts/Leccion.astro';
+
+export async function getStaticPaths() {
+  const practicas = await getCollection('practicas');
+  return practicas.map(practica => ({
+    params: { slug: practica.id },
+    props: { practica },
+  }));
+}
+
+const { practica } = Astro.props;
+const { Content } = await render(practica);
+---
+
+<Leccion
+  title={practica.data.title}
+  tags={practica.data.tags ?? []}
+  tipo="practica"
+  backHref="/"
+  backLabel="← Volver al inicio"
+>
+  <div class="mb-8 flex gap-4 font-mono text-xs text-[#5a5a5a]">
+    <span>Práctica #{practica.data.practica}</span>
+    <span>·</span>
+    <span>{practica.data.duracion}</span>
+  </div>
+  <Content />
+</Leccion>

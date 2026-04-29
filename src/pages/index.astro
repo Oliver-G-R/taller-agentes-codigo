@@ -1,0 +1,225 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+
+const todasLecciones = await getCollection('teoria');
+const todasPracticas = await getCollection('practicas');
+
+const modulos = [
+  {
+    numero: '01',
+    titulo: 'Fundamentos',
+    descripcion: 'Qué es un agente, cómo razona, actúa y qué lo diferencia de un chatbot clásico.',
+    badge: 'blue',
+    lecciones: todasLecciones.filter(l =>
+      l.data.tags?.some(t => ['fundamentos', 'arquitectura'].includes(t)) || l.id === 'opencode'
+    ),
+    tipo: 'teoria',
+  },
+  {
+    numero: '02',
+    titulo: 'Herramientas',
+    descripcion: 'Slash commands, agent skills y el protocolo MCP para conectar la IA con el mundo.',
+    badge: 'green',
+    lecciones: todasLecciones.filter(l =>
+      l.data.tags?.some(t => ['commands', 'skills', 'mcp'].includes(t))
+    ),
+    tipo: 'teoria',
+  },
+  {
+    numero: '03',
+    titulo: 'Prácticas',
+    descripcion: 'Cuatro ejercicios progresivos para llevar la teoría a proyectos reales.',
+    badge: 'amber',
+    lecciones: [],
+    tipo: 'practicas',
+  },
+];
+
+const allCards = [
+  ...todasLecciones.map(l => ({
+    titulo: l.data.title,
+    href: `/teoria/${l.id}`,
+    modulo: l.data.tags?.includes('fundamentos') || l.data.tags?.includes('arquitectura') || l.id === 'opencode' ? '01' : '02',
+    badge: l.data.tags?.includes('fundamentos') || l.data.tags?.includes('arquitectura') || l.id === 'opencode' ? 'blue' : 'green',
+    meta: null,
+  })),
+  ...todasPracticas
+    .sort((a, b) => a.data.practica - b.data.practica)
+    .map(p => ({
+      titulo: p.data.title,
+      href: `/practicas/${p.id}`,
+      modulo: '03',
+      badge: 'amber',
+      meta: p.data.duracion,
+    })),
+];
+
+const badgeStyles: Record<string, string> = {
+  blue:  'bg-[#1a3a5c] text-[#60a5fa]',   // fundamentos
+  green: 'bg-[#0d2e1a] text-[#4ade80]',   // herramientas
+  amber: 'bg-[#1a1035] text-[#a78bfa]',   // prácticas
+};
+
+const moduloLabels: Record<string, string> = {
+  '01': 'Fundamentos',
+  '02': 'Herramientas',
+  '03': 'Práctica',
+};
+---
+
+<Base title="Taller de Agentes IA de Código">
+
+  <!-- NAV -->
+  <nav class="fixed top-0 left-0 right-0 z-50 flex items-center justify-between px-6 py-4 border-b border-[#1e1e1e] bg-[#070707]/80 backdrop-blur-sm">
+    <span class="font-mono text-xs text-[#4a4a4a] tracking-widest uppercase">
+      <span class="text-[#60a5fa] mr-1">●</span> Taller de Agentes IA
+    </span>
+    <div class="flex items-center gap-6">
+      <a href="#modulos" class="font-mono text-xs text-[#4a4a4a] hover:text-[#e2e2e2] transition-colors">Módulos</a>
+      <a href="#temario" class="font-mono text-xs text-[#4a4a4a] hover:text-[#e2e2e2] transition-colors">Temario</a>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <section class="dot-bg relative min-h-screen flex flex-col justify-end px-6 pb-20 pt-32 overflow-hidden">
+
+    <!-- Decorative crosshairs -->
+    <span class="absolute top-24 left-12 font-mono text-[10px] text-[#2e2e2e]">+</span>
+    <span class="absolute top-24 right-12 font-mono text-[10px] text-[#2e2e2e]">+</span>
+    <span class="absolute bottom-32 left-1/2 font-mono text-[10px] text-[#2e2e2e]">+</span>
+
+    <!-- Orb/gradient -->
+    <div class="absolute top-16 left-1/2 -translate-x-1/2 w-[600px] h-[400px] rounded-full opacity-[0.04]"
+         style="background: radial-gradient(ellipse at center, #60a5fa 0%, transparent 70%);">
+    </div>
+
+    <div class="relative max-w-5xl mx-auto w-full">
+      <p class="fade-up font-mono text-xs text-[#4a4a4a] tracking-[0.2em] uppercase mb-6">
+        ~2.5 horas · Nivel intermedio · Hands-on
+      </p>
+
+      <h1 class="fade-up delay-1 font-display text-[clamp(3rem,8vw,7rem)] font-bold leading-[0.95] tracking-tight text-[#e2e2e2] mb-8">
+        Agentes IA<br/>
+        <span class="text-[#252525] [-webkit-text-stroke:1px_#3a3a3a]">de Código.</span>
+      </h1>
+
+      <p class="fade-up delay-2 font-mono text-sm text-[#5a5a5a] max-w-md leading-relaxed mb-10">
+        Aprende a usar agentes de inteligencia artificial para escribir, revisar y mantener código de forma autónoma. Usando OpenCode y Claude Code.
+      </p>
+
+      <div class="fade-up delay-3 flex flex-wrap gap-8">
+        {[
+          { v: '~2.5h', l: 'duración' },
+          { v: '3', l: 'módulos' },
+          { v: '4', l: 'prácticas' },
+          { v: '100%', l: 'hands-on' },
+        ].map(stat => (
+          <div class="flex flex-col gap-1">
+            <span class="font-display text-2xl font-bold text-[#e2e2e2]">{stat.v}</span>
+            <span class="font-mono text-[10px] text-[#4a4a4a] uppercase tracking-widest">{stat.l}</span>
+          </div>
+        ))}
+      </div>
+    </div>
+
+    <!-- Bottom fade -->
+    <div class="absolute bottom-0 left-0 right-0 h-32 pointer-events-none"
+         style="background: linear-gradient(to bottom, transparent, #070707);">
+    </div>
+  </section>
+
+  <!-- MÓDULOS BENTO -->
+  <section id="modulos" class="px-6 py-24 max-w-5xl mx-auto">
+    <p class="font-mono text-[10px] text-[#4a4a4a] uppercase tracking-[0.25em] mb-10">
+      <span class="text-[#60a5fa]">●</span> Estructura del curso
+    </p>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+      {modulos.map((mod, i) => (
+        <div
+          class={`relative bracket p-6 border border-[#1e1e1e] bg-[#0d0d0d] hover:bg-[#111] hover:border-[#2a2a2a] transition-all duration-300 group fade-up delay-${i + 2}`}
+        >
+          <div class="flex items-start justify-between mb-8">
+            <span class={`font-mono text-[10px] px-2 py-1 rounded-sm uppercase tracking-wider ${badgeStyles[mod.badge]}`}>
+              {mod.titulo}
+            </span>
+            <span class="font-mono text-[10px] text-[#252525] group-hover:text-[#3a3a3a] transition-colors">
+              {mod.numero}
+            </span>
+          </div>
+
+          <p class="font-mono text-xs text-[#4a4a4a] leading-relaxed mb-6">
+            {mod.descripcion}
+          </p>
+
+          <div class="font-mono text-[10px] text-[#2e2e2e] group-hover:text-[#4a4a4a] transition-colors">
+            {mod.tipo === 'practicas'
+              ? `${todasPracticas.length} prácticas`
+              : `${mod.lecciones.length} lecciones`}
+          </div>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <!-- TEMARIO / CARD GRID -->
+  <section id="temario" class="px-6 pb-32 max-w-5xl mx-auto">
+    <p class="font-mono text-[10px] text-[#4a4a4a] uppercase tracking-[0.25em] mb-10">
+      <span class="text-[#4ade80]">●</span> Temario completo
+    </p>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+      {allCards.map((card, i) => (
+        <a
+          href={card.href}
+          class={`relative bracket group block p-5 border border-[#1e1e1e] bg-[#0d0d0d]
+                  hover:bg-[#111] hover:border-[#2a2a2a] transition-all duration-300
+                  fade-up delay-${Math.min(i + 1, 11)}`}
+        >
+          <div class="flex items-center justify-between mb-6">
+            <span class={`font-mono text-[10px] px-2 py-0.5 rounded-sm uppercase tracking-wider ${badgeStyles[card.badge]}`}>
+              {moduloLabels[card.modulo]}
+            </span>
+            {card.meta && (
+              <span class="font-mono text-[10px] text-[#3a3a3a]">{card.meta}</span>
+            )}
+          </div>
+
+          <h3 class="font-display text-sm font-semibold text-[#c8c8c8] group-hover:text-[#e2e2e2] leading-snug transition-colors mb-4">
+            {card.titulo}
+          </h3>
+
+          <div class="flex items-center justify-end">
+            <span class="font-mono text-[10px] text-[#2e2e2e] group-hover:text-[#5a5a5a] transition-colors transform group-hover:translate-x-1 duration-300">
+              →
+            </span>
+          </div>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <!-- CTA FOOTER -->
+  <footer class="border-t border-[#1e1e1e] px-6 py-16">
+    <div class="max-w-5xl mx-auto flex flex-col md:flex-row items-start md:items-center justify-between gap-8">
+      <div>
+        <p class="font-mono text-[10px] text-[#4a4a4a] uppercase tracking-widest mb-3">
+          <span class="text-[#60a5fa]">●</span> Taller de Agentes IA de Código
+        </p>
+        <p class="font-mono text-xs text-[#2e2e2e]">OpenCode · Claude Code · MCP Servers</p>
+      </div>
+      <div class="flex gap-8">
+        {[
+          { label: 'Guía del Curso', href: '#modulos' },
+          { label: 'Temario', href: '#temario' },
+        ].map(link => (
+          <a href={link.href} class="font-mono text-xs text-[#3a3a3a] hover:text-[#8a8a8a] transition-colors">
+            {link.label}
+          </a>
+        ))}
+      </div>
+    </div>
+  </footer>
+
+</Base>

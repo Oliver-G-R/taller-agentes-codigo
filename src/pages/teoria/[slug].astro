@@ -1,0 +1,30 @@
+---
+import { getCollection, render } from 'astro:content';
+import Leccion from '../../layouts/Leccion.astro';
+
+export async function getStaticPaths() {
+  const lecciones = await getCollection('teoria');
+  return lecciones.map(leccion => ({
+    params: { slug: leccion.id },
+    props: { leccion },
+  }));
+}
+
+const { leccion } = Astro.props;
+const { Content } = await render(leccion);
+
+const tags = leccion.data.tags ?? [];
+const tipo = tags.some(t => ['commands', 'skills', 'mcp', 'automatizacion', 'integraciones'].includes(t))
+  ? 'herramientas'
+  : 'fundamentos';
+---
+
+<Leccion
+  title={leccion.data.title}
+  tags={tags}
+  tipo={tipo}
+  backHref="/"
+  backLabel="← Volver al inicio"
+>
+  <Content />
+</Leccion>

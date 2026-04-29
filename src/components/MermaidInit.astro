@@ -1,0 +1,70 @@
+---
+// Renders mermaid code blocks processed by Shiki (Astro's default highlighter).
+// Shiki outputs: <pre data-language="mermaid"><code>...</code></pre>
+---
+
+<script>
+  import mermaid from 'mermaid';
+
+  mermaid.initialize({
+    startOnLoad: false,
+    theme: 'dark',
+    darkMode: true,
+    themeVariables: {
+      background: '#0d0d0d',
+      mainBkg: '#111111',
+      nodeBorder: '#2e2e2e',
+      clusterBkg: '#0d0d0d',
+      titleColor: '#e2e2e2',
+      edgeLabelBackground: '#0d0d0d',
+      lineColor: '#3a3a3a',
+      primaryColor: '#1a3a5c',
+      primaryTextColor: '#e2e2e2',
+      primaryBorderColor: '#2e2e2e',
+      secondaryColor: '#0d2e1a',
+      tertiaryColor: '#111111',
+      fontFamily: '"JetBrains Mono", monospace',
+      fontSize: '13px',
+    },
+  });
+
+  async function renderMermaid() {
+    // Shiki wraps with <pre data-language="mermaid">, try both selectors
+    const blocks = document.querySelectorAll<HTMLElement>(
+      'pre[data-language="mermaid"], code.language-mermaid'
+    );
+
+    for (const el of blocks) {
+      const isPre = el.tagName === 'PRE';
+      const code = (isPre ? el.querySelector('code') : el)?.textContent?.trim() ?? '';
+      if (!code) continue;
+
+      const id = `mermaid-${Math.random().toString(36).slice(2, 9)}`;
+      try {
+        const { svg } = await mermaid.render(id, code);
+        const wrapper = document.createElement('div');
+        wrapper.className = 'mermaid-diagram';
+        wrapper.innerHTML = svg;
+        el.replaceWith(wrapper);
+      } catch (e) {
+        console.error('[mermaid] render error', e);
+      }
+    }
+  }
+
+  renderMermaid();
+  document.addEventListener('astro:page-load', renderMermaid);
+</script>
+
+<style is:global>
+  .mermaid-diagram {
+    margin: 2rem 0;
+    overflow-x: auto;
+  }
+  .mermaid-diagram svg {
+    max-width: 100%;
+    height: auto;
+    display: block;
+    margin: 0 auto;
+  }
+</style>
